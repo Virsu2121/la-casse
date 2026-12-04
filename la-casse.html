@@ -418,6 +418,22 @@ dialog { box-shadow: -10px 0 40px rgba(0, 0, 0, .12); }
 .hero-foot span:nth-child(2) { text-align: center; color: var(--muted); }
 .hero-foot span:last-child { text-align: right; color: var(--muted); }
 
+
+/* Borrowed from Monitor: words that light up, a row of real figures, a grainy glow behind the arc. */
+.hero-lede .w { opacity: .16; transition: opacity .5s cubic-bezier(.16, 1, .3, 1); }
+.hero-lede .w.on { opacity: 1; }
+.hero-stage::before { content: ""; position: absolute; inset: 6% 2% 6% 10%; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(40% 45% at 35% 40%, rgba(64, 96, 255, .55), transparent 70%), radial-gradient(35% 40% at 65% 55%, rgba(229, 72, 45, .5), transparent 70%), radial-gradient(40% 40% at 50% 75%, rgba(160, 90, 255, .45), transparent 70%);
+  filter: blur(46px); opacity: .55; }
+.hero-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"); mix-blend-mode: multiply; opacity: .35;
+  -webkit-mask-image: radial-gradient(60% 55% at 50% 50%, #000 30%, transparent 75%); mask-image: radial-gradient(60% 55% at 50% 50%, #000 30%, transparent 75%); }
+.hero-stage { isolation: isolate; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-block: 44px; border-bottom: 1px solid var(--rule); }
+.stat { display: grid; gap: 10px; min-width: 0; }
+.stat b { font: 500 clamp(34px, 4vw, 52px)/1 var(--body); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } }
+@media (prefers-reduced-motion: reduce) { .hero-lede .w { opacity: 1; transition: none; } }
 @media (max-width: 960px) {
   .barrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .stamp2 { display: none; }
@@ -459,6 +475,8 @@ dialog { box-shadow: -10px 0 40px rgba(0, 0, 0, .12); }
   <div class="hero-stage" id="hero-stage"><div class="hero-ring" id="hero-ring"></div></div>
   <div class="hero-foot"><span id="hero-hint">[ Molette pour tourner ]</span><span>Galerie d'inspiration graphique</span><span id="hero-count"></span></div>
 </section>
+
+<section class="stats gutter" id="stats" aria-label="La Casse en chiffres" hidden></section>
 
 <div class="gutter filters" id="filters">
   <div class="chips" id="chips" role="group" aria-label="Type de référence"></div>
@@ -1150,11 +1168,57 @@ function heroWanted() {
   return state.view === "galerie" && gallery.ready && !state.q.trim() && state.fmt === "all" && state.src === "all" && !(state.colors && state.colors.length);
 }
 
+// Words of the opening line light up one after another, once.
+function lightWords() {
+  const p = document.querySelector(".hero-lede");
+  if (p.dataset.split) return;
+  p.dataset.split = "1";
+  const words = p.textContent.trim().split(/\s+/);
+  p.replaceChildren(...words.flatMap((w, n) => [Object.assign(el("span", "w", w), { style: "transition-delay:" + (n * 45) + "ms" }), document.createTextNode(" ")]));
+  requestAnimationFrame(() => requestAnimationFrame(() => p.querySelectorAll(".w").forEach(w => w.classList.add("on"))));
+}
+
+// Real figures of the day, counted up when they come into view.
+function renderStats() {
+  const box = $("stats");
+  box.hidden = $("hero").hidden;
+  if (box.hidden) return;
+  const figures = [
+    [colourPool().length, "images dans la galerie"],
+    [ROWS.length, "références dans l'index"],
+    [DATA.sources.length + 1, "sources suivies"],
+    [FORMATS.length - 1 + WEB_MENU.reduce((n, c) => n + c[2].length, 0), "catégories à explorer"],
+  ];
+  const key = figures.map(f => f[0]).join(",");
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.replaceChildren(...figures.map(([value, label]) => {
+    const d = el("div", "stat");
+    const b = el("b", "", stillMotion ? fmtN(value) : "0");
+    b.dataset.value = value;
+    d.append(b, el("span", "", label));
+    return d;
+  }));
+  if (stillMotion) return;
+  const run = () => {
+    const nums = [...box.querySelectorAll("b")], start = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - start) / 1400), ease = 1 - Math.pow(1 - k, 4);
+      nums.forEach(b => (b.textContent = fmtN(Math.round(b.dataset.value * ease))));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  new IntersectionObserver((entries, obs) => { if (entries[0].isIntersecting) { obs.disconnect(); run(); } }, { threshold: .4 }).observe(box);
+}
+
 function renderHero() {
   const box = $("hero");
   const show = heroWanted();
   box.hidden = !show;
+  renderStats();
   if (!show) { hero.running = false; return; }
+  lightWords();
   const key = gallery.entries.length + ":" + (gallery.entries[0] && gallery.entries[0].img);
   if (hero.key !== key) {
     hero.key = key;
