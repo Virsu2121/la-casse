@@ -56,8 +56,8 @@ SMALL_SIDE = 320
 REPEATED_IN = 3  # an image found in this many articles of one site is site decoration (badge, banner, logo)
 VIDEO_FILE = re.compile(r"\.(mp4|webm|mov)(\?|$)", re.I)
 JUNK_IMAGE = re.compile(r"gravatar|avatar|emoji|wp-includes|spacer|pixel|/icons?/|favicon", re.I)
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src https://fonts.gstatic.com; img-src http: https: data:; media-src https:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; "
+       "font-src https://fonts.gstatic.com https://cdn.fontshare.com; img-src http: https: data:; media-src https:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
 ALLOWED = {"p", "a", "img", "h2", "h3", "h4", "ul", "ol", "li", "blockquote", "em", "strong", "i", "b", "br", "figure", "figcaption"}
 VOID = {"img", "br"}

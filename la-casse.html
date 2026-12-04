@@ -3,7 +3,7 @@
 <title>La Casse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=DM+Mono:wght@400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap">
 <style>
 /* Layout: a wall of uncropped work under one working bar. Reading happens in a side panel, so your place on the wall is never lost. */
 :root {
@@ -322,20 +322,143 @@ dialog[open] { animation: slide .32s cubic-bezier(.16, 1, .3, 1); }
   .op-desc { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
+
+/* ---------- Refonte : a quiet Swiss sheet. White paper, one typeface in small tight sizes, a single warm accent. ---------- */
+:root:root:root {
+  --paper: #ffffff; --ink: #0a0a0a; --muted: #6f6f6f; --rule: #e6e6e6; --strong: #0a0a0a;
+  --blue: #e5482d; --pink: #e5482d; --wash: #f4f4f3; --on-blue: #ffffff; --veil: rgba(10, 10, 10, .32);
+  --shadow: 0 12px 32px rgba(10, 10, 10, .08);
+  --display: "Switzer", "Helvetica Neue", Arial, sans-serif; --body: "Switzer", "Helvetica Neue", Arial, sans-serif; --mono: "Switzer", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+body { font: 500 13px/1.45 var(--body); letter-spacing: -.02em; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--ink); color: var(--paper); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.gutter { max-width: none; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+
+.bar { border-bottom: 1px solid var(--rule); background: var(--paper); }
+.barrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 24px; padding-block: 14px; }
+.brand, .stamp2 { display: grid; gap: 2px; font-size: 12px; line-height: 1.35; min-width: 0; }
+.brand .mark { font: 600 12px/1.35 var(--body); letter-spacing: -.04em; color: var(--ink); text-transform: none; }
+.brand span, .stamp2 span:first-child { color: var(--muted); }
+.tabs { gap: 18px; padding-top: 0; flex-wrap: wrap; }
+.tab { font: 500 12px/1.35 var(--body); letter-spacing: -.02em; text-transform: uppercase; color: var(--muted); border: 0; padding: 0; margin: 0; }
+.tab:hover, .tab[aria-current=page] { color: var(--ink); }
+.tab[aria-current=page]::before { content: "["; } .tab[aria-current=page]::after { content: "]"; }
+.tab span { margin-left: 3px; font-weight: 500; color: var(--muted); }
+.search { background: transparent; padding: 0; gap: 8px; border-bottom: 1px solid var(--rule); justify-self: end; width: 100%; max-width: 260px; }
+.search:focus-within { outline: none; border-bottom-color: var(--ink); }
+.search svg { width: 13px; height: 13px; }
+.search input { font: 500 12px/1.4 var(--body); padding: 2px 0 6px; letter-spacing: -.02em; }
+
+.filters { padding-block: 22px 0; gap: 10px 24px; }
+.chips { gap: 4px 16px; }
+.chip { padding: 2px 0; font: 500 12px/1.4 var(--body); letter-spacing: -.02em; color: var(--muted); background: none; border-radius: 0; }
+.chip:hover { background: none; color: var(--ink); }
+.chip[aria-pressed=true] { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+select { font: 500 12px/1.4 var(--body); border-bottom: 1px solid var(--rule); padding: 2px 0 6px; }
+.colorbtn .dots i { width: 10px; height: 10px; }
+.webmenu, .colorpanel { border-radius: 0; box-shadow: var(--shadow); }
+.webitem { font-size: 13px; }
+
+main { padding-block: 28px 96px; }
+h2 { font: 500 24px/1.1 var(--body); letter-spacing: -.03em; }
+.count { font-size: 12px; }
+.btn { background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 10px 18px; font: 500 12px/1 var(--body); letter-spacing: -.02em; text-transform: uppercase; }
+.btn:hover { background: var(--ink); color: var(--paper); }
+.status { font-size: 13px; }
+
+.gallery { gap: 18px; }
+.gcol { gap: 34px; }
+.gimg img { border-radius: 0; background: var(--wash); }
+.gcap { font-size: 12px; gap: 2px; }
+.gcap b { font-weight: 500; }
+.gcap a { color: var(--muted); font-size: 12px; text-decoration: none; }
+.gcap a:hover { color: var(--ink); }
+.tile h3 { font: 500 18px/1.2 var(--body); letter-spacing: -.03em; }
+.tile.textonly { border-top-color: var(--rule); }
+.line a, .linkbtn, .acts a { color: var(--ink); }
+.results a { padding: 9px 0; }
+.rs, .rk, .rd { font-size: 12px; }
+.site h3 { font: 500 22px/1.1 var(--body); letter-spacing: -.03em; }
+.group h2 { border-bottom-width: 1px; }
+.links a:hover, .arenalist a:hover { color: var(--blue); }
+
+.op-title { font: 500 clamp(26px, 2.2vw, 34px)/1.1 var(--body); letter-spacing: -.035em; }
+.op-label, .op-specs dt, .speclabel { font: 500 12px/1.4 var(--body); text-transform: none; letter-spacing: -.02em; color: var(--muted); }
+.op-desc { font-size: 15px; line-height: 1.6; }
+.op-cta { background: transparent; color: var(--ink); border-radius: 0; padding: 0 0 3px; border-bottom: 1px solid var(--ink); font: 500 12px/1.3 var(--body); letter-spacing: -.02em; }
+.op-cta:hover { background: transparent; color: var(--blue); border-color: var(--blue); }
+.op-cta.ghost { box-shadow: none; border-bottom-color: var(--rule); }
+.op-acts { gap: 22px; }
+.op-card { border-radius: 0; border-color: var(--rule); box-shadow: none; }
+.op-tag { font-size: 12px; padding: 5px 11px; }
+.op-h2 { font: 500 20px/1.2 var(--body); letter-spacing: -.03em; }
+.op-nav { width: 40px; height: 40px; margin-top: -20px; box-shadow: none; }
+.op-nav:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.op-cat { border-radius: 0; background: var(--paper); font: 500 15px/1.2 var(--body); }
+.op-stack img { border-radius: 0; }
+dialog { box-shadow: -10px 0 40px rgba(0, 0, 0, .12); }
+.reading h2 { font-size: clamp(26px, 3vw, 36px); }
+
+/* Home: the gallery's first images on a tilted arc that turns with the wheel. */
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); padding-block: 40px 56px; overflow: hidden; border-bottom: 1px solid var(--rule); }
+.hero-text { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
+.hero-lede { margin: 0; max-width: 30ch; font: 500 24px/1.05 var(--body); letter-spacing: -.04em; text-wrap: balance; }
+.hero-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12px; }
+.hero-list button { background: none; border: 0; padding: 1px 0; text-align: left; font: inherit; letter-spacing: -.02em; color: var(--muted); max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-list button[aria-current] { color: var(--ink); }
+.hero-list button[aria-current]::before { content: "→ "; }
+.hero-stage { position: relative; min-height: 520px; perspective: 1400px; cursor: grab; touch-action: pan-y; }
+.hero-stage.dragging { cursor: grabbing; }
+.hero-ring { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-16deg) rotateZ(-3deg); }
+.hero-card { position: absolute; left: 50%; top: 50%; width: 300px; height: 220px; margin: -110px 0 0 -150px; display: grid; place-items: center; background: none; border: 0; padding: 0; backface-visibility: hidden; will-change: transform, opacity; }
+.hero-card img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: var(--shadow); }
+.hero-foot { position: absolute; left: max(24px, env(safe-area-inset-left, 0px)); right: max(24px, env(safe-area-inset-right, 0px)); bottom: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 12px; z-index: 2; }
+.hero-foot span:nth-child(2) { text-align: center; color: var(--muted); }
+.hero-foot span:last-child { text-align: right; color: var(--muted); }
+
+@media (max-width: 960px) {
+  .barrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .stamp2 { display: none; }
+  .barrow .tabs { grid-column: 1 / -1; order: 3; }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 64px; }
+  .hero-stage { min-height: 380px; overflow: hidden; }
+  .hero-foot span:nth-child(2) { display: none; }
+  .hero-foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-card { width: 220px; height: 160px; margin: -80px 0 0 -110px; }
+  .hero-list { display: none; }
+}
+@media (max-width: 520px) {
+  .tabs { gap: 14px; }
+  .hero-lede { font-size: 21px; }
+}
 </style>
 
 <header class="bar">
   <div class="gutter">
     <div class="barrow">
-      <a class="mark" href="#" id="mark">La Casse</a>
+      <div class="brand"><a class="mark" href="#" id="mark">La Casse</a><span>Inspiration graphique</span></div>
+      <div class="stamp2"><span>Mise à jour</span><span id="updated">Chaque jour</span></div>
+      <nav class="tabs" id="tabs" aria-label="Vues"></nav>
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="q" type="search" aria-label="Rechercher" placeholder="poster, ticket, logo, bauhaus…" autocomplete="off">
+        <input id="q" type="search" aria-label="Rechercher" placeholder="Rechercher : poster, ticket, logo…" autocomplete="off">
       </label>
     </div>
-    <nav class="tabs" id="tabs" aria-label="Vues"></nav>
   </div>
 </header>
+
+<section class="hero gutter" id="hero" aria-label="À la une" hidden>
+  <div class="hero-text">
+    <p class="hero-lede">Un seul endroit pour trouver de l'inspiration graphique. Affiches, logos, tickets, merch, signalétique et sites web, tirés chaque jour de vraies sources.</p>
+    <ol class="hero-list" id="hero-list"></ol>
+  </div>
+  <div class="hero-stage" id="hero-stage"><div class="hero-ring" id="hero-ring"></div></div>
+  <div class="hero-foot"><span id="hero-hint">[ Molette pour tourner ]</span><span>Galerie d'inspiration graphique</span><span id="hero-count"></span></div>
+</section>
 
 <div class="gutter filters" id="filters">
   <div class="chips" id="chips" role="group" aria-label="Type de référence"></div>
@@ -681,6 +804,7 @@ async function loadAll() {
   const [feeds] = await Promise.allSettled(STATIC ? [loadFeedsData()] : [loadFeedsData(), ...DEFAULT_TERMS.map(fetchArena)]);
   buildGallery();
   gallery.ready = gallery.entries.length > 0;
+  $("updated").textContent = LOCAL ? "En direct" : gallery.updated ? new Date(gallery.updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Chaque jour";
   gallery.failed = !gallery.ready;
   reader.failed = feeds.status === "rejected";
   render();
@@ -1018,6 +1142,88 @@ function renderProject() {
   box.replaceChildren(...parts);
 }
 
+// ---------- Home arc: the gallery's opening images on a tilted wheel, turned by the wheel, a drag or the list.
+const hero = { items: [], t: 0, target: 0, running: false, key: "", idle: 0 };
+const HERO_STEP = 13, HERO_R = 900;
+
+function heroWanted() {
+  return state.view === "galerie" && gallery.ready && !state.q.trim() && state.fmt === "all" && state.src === "all" && !(state.colors && state.colors.length);
+}
+
+function renderHero() {
+  const box = $("hero");
+  const show = heroWanted();
+  box.hidden = !show;
+  if (!show) { hero.running = false; return; }
+  const key = gallery.entries.length + ":" + (gallery.entries[0] && gallery.entries[0].img);
+  if (hero.key !== key) {
+    hero.key = key;
+    const seen = new Set();
+    hero.items = gallery.entries.filter(e => { const k = e.item || e.img; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 16);
+    $("hero-ring").replaceChildren(...hero.items.map((e, n) => {
+      const b = el("button", "hero-card"); b.type = "button";
+      b.setAttribute("aria-label", splitBy(e.title || sourceName(e.source))[0]);
+      const img = el("img"); img.alt = ""; img.referrerPolicy = "no-referrer"; img.loading = n < 6 ? "eager" : "lazy";
+      img.addEventListener("error", () => img.remove());
+      img.src = e.img;
+      b.append(img);
+      b.addEventListener("click", ev => { if (hero.moved) { ev.preventDefault(); return; } openProject(e); });
+      return b;
+    }));
+    $("hero-list").replaceChildren(...hero.items.map((e, n) => {
+      const li = el("li");
+      const b = el("button", "", splitBy(e.title || sourceName(e.source))[0]); b.type = "button";
+      b.addEventListener("mouseenter", () => { hero.target = n; hero.idle = 0; });
+      b.addEventListener("focus", () => { hero.target = n; hero.idle = 0; });
+      b.addEventListener("click", () => openProject(e));
+      li.append(b);
+      return li;
+    }));
+    $("hero-count").textContent = fmtN(gallery.entries.length) + " images aujourd'hui";
+  }
+  if (!hero.running) { hero.running = true; requestAnimationFrame(heroFrame); }
+}
+
+function heroFrame() {
+  if (!hero.running) return;
+  const n = hero.items.length;
+  if (!n) { hero.running = false; return; }
+  if (!stillMotion && ++hero.idle > 180) hero.target += 0.006;
+  hero.t += (hero.target - hero.t) * (stillMotion ? 1 : 0.1);
+  const cards = $("hero-ring").children;
+  for (let i = 0; i < cards.length; i++) {
+    // Each card sits on the wheel by its distance to the current position, wrapped so the wheel never ends.
+    let d = ((i - hero.t) % n + n) % n;
+    if (d > n / 2) d -= n;
+    const a = d * HERO_STEP * Math.PI / 180;
+    const vis = Math.abs(d * HERO_STEP) < 64;
+    const c = cards[i].style;
+    c.opacity = vis ? String(Math.max(0, Math.cos(a) * 1.25 - .25)) : "0";
+    c.visibility = vis ? "visible" : "hidden";
+    c.zIndex = String(100 - Math.round(Math.abs(d) * 10));
+    c.transform = "translate3d(" + (-Math.sin(a) * HERO_R * .32).toFixed(1) + "px," + (Math.sin(a) * HERO_R).toFixed(1) + "px," + ((Math.cos(a) - 1) * HERO_R).toFixed(1) + "px) rotateX(" + (-d * HERO_STEP).toFixed(2) + "deg)";
+  }
+  const current = ((Math.round(hero.t) % n) + n) % n;
+  [...$("hero-list").querySelectorAll("button")].forEach((b, k) => k === current ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+  requestAnimationFrame(heroFrame);
+}
+
+if (matchMedia("(pointer: coarse)").matches) $("hero-hint").textContent = "[ Glisser pour tourner ]";
+$("hero-stage").addEventListener("wheel", e => {
+  if (Math.abs(e.deltaY) < 1) return;
+  e.preventDefault();
+  hero.target += e.deltaY / 120; hero.idle = 0;
+}, { passive: false });
+$("hero-stage").addEventListener("pointerdown", e => {
+  const start = e.clientY, startX = e.clientX, from = hero.target;
+  hero.moved = false; hero.idle = 0;
+  $("hero-stage").classList.add("dragging");
+  const move = ev => { const d = (ev.clientY - start) + (ev.clientX - startX); if (Math.abs(d) > 6) hero.moved = true; hero.target = from - d / 70; };
+  const up = () => { $("hero-stage").classList.remove("dragging"); removeEventListener("pointermove", move); removeEventListener("pointerup", up); setTimeout(() => (hero.moved = false), 0); };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", up);
+});
+
 function statusEl(message, actions) {
   const box = el("div", "status");
   box.append(el("span", "", message));
@@ -1330,6 +1536,7 @@ async function loadFeedsData() {
     for (const t of Object.keys(j.arena || {})) gallery.prepared[t] = j.arena[t];
     for (const t of DEFAULT_TERMS) if (gallery.prepared[t]) gallery.arena[t] = gallery.prepared[t];
   }
+  gallery.updated = j.updated || "";
   reader.items = j.items.map(i => ({ ...i, ntitle: norm(i.title), hay: norm(i.title + " " + i.excerpt + " " + sourceName(i.source)) }));
   reader.loaded = true;
 }
@@ -1498,6 +1705,7 @@ function render() {
   colourCtlInit();
   renderChips();
   renderColourCtl();
+  renderHero();
   for (const id of ["galerie", "projet", "articles", "collections", "index", "sites"]) $("v-" + id).hidden = state.view !== id;
   if (state.view === "galerie") searchGalleryImages();
   ({ galerie: renderGallery, projet: renderProject, articles: renderArticles, collections: renderCollections, index: renderIndex, sites: renderSites })[state.view]();
