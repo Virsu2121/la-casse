@@ -428,6 +428,12 @@ dialog { box-shadow: -10px 0 40px rgba(0, 0, 0, .12); }
 .hero-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"); mix-blend-mode: multiply; opacity: .35;
   -webkit-mask-image: radial-gradient(60% 55% at 50% 50%, #000 30%, transparent 75%); mask-image: radial-gradient(60% 55% at 50% 50%, #000 30%, transparent 75%); }
 .hero-stage { isolation: isolate; }
+@media (min-width: 861px) {
+  #filters { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--barh, 64px)); background: var(--paper); padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+}
+.suggest .chip { font-size: 15px; color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 14px; }
+.suggest .chip:hover { border-color: var(--ink); }
+.suggest { gap: 8px; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-block: 44px; border-bottom: 1px solid var(--rule); }
 .stat { display: grid; gap: 10px; min-width: 0; }
 .stat b { font: 500 clamp(34px, 4vw, 52px)/1 var(--body); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
@@ -676,8 +682,13 @@ function buildGallery() {
   const lists = terms.map(t => arenaEntries(t, gallery.arena[t]));
   for (let n = 0; lists.some(l => n < l.length); n++) for (const l of lists) if (l[n]) push("arena", l[n]);
   gallery.entries = []; gallery.seen = new Set(); gallery.pool = null;
+  // Shop and marketing blogs illustrate with stock photos: they stay in their categories but open the wall last.
+  const LATE = new Set(["printful", "worthpoint", "moo"]);
+  const late = Object.keys(queues).filter(k => LATE.has(k)).flatMap(k => queues[k]);
+  for (const k of LATE) delete queues[k];
   const qs = Object.values(queues);
   for (let n = 0; qs.some(q => n < q.length); n++) for (const q of qs) if (q[n]) addEntry(q[n]);
+  for (const e of late) addEntry(e);
 }
 
 async function arenaJson(path) {
@@ -1243,7 +1254,7 @@ function renderHero() {
       li.append(b);
       return li;
     }));
-    $("hero-count").textContent = fmtN(gallery.entries.length) + " images aujourd'hui";
+    $("hero-count").textContent = $("updated").textContent === "En direct" ? "Lecture en direct" : "Mis à jour le " + $("updated").textContent;
   }
   if (!hero.running) { hero.running = true; requestAnimationFrame(heroFrame); }
 }
@@ -1662,19 +1673,18 @@ function renderIndex() {
 
 let arenaTimer, arenaAsked = "";
 function renderCollections() {
-  const q = activeQuery();
+  // With no search of their own, collections open on a broad subject instead of an empty page.
+  const q = activeQuery() || "graphic design";
   const sug = $("suggest");
-  sug.hidden = !!q;
-  if (!q) {
-    arenaAsked = "";
-    $("arena-c").textContent = "Choisis un sujet ou tape un mot-clé";
-    $("arena-list").replaceChildren();
-    sug.replaceChildren(...["ephemera", "ticket", "poster", "logo", "typography", "packaging"].map(w => {
+  sug.hidden = false;
+  if (sug.dataset.q !== q) {
+    sug.dataset.q = q;
+    sug.replaceChildren(...["graphic design", "ephemera", "ticket", "poster", "logo", "typography", "packaging", "signage", "album cover", "web design"].map(w => {
       const b = el("button", "chip", w); b.type = "button";
-      b.addEventListener("click", () => { state.q = w; $("q").value = w; render(); });
+      b.setAttribute("aria-pressed", String(w === q));
+      b.addEventListener("click", () => { state.q = w === "graphic design" ? "" : w; $("q").value = state.q; render(); });
       return b;
     }));
-    return;
   }
   if (q === arenaAsked) return;
   clearTimeout(arenaTimer);
@@ -1790,7 +1800,10 @@ $("mark").addEventListener("click", e => { e.preventDefault(); setView(VIEWS[0][
 $("drawer-close").addEventListener("click", () => $("drawer").close());
 $("drawer").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 $("drawer").addEventListener("close", () => $("drawer-body").replaceChildren());
+const measureBar = () => document.documentElement.style.setProperty("--barh", document.querySelector(".bar").offsetHeight + "px");
+measureBar();
 addEventListener("resize", () => {
+  measureBar();
   if (state.view === "articles" && reader.loaded && colCount() !== reader.cols) renderArticles();
   if (state.view === "galerie" && gallery.ready && galleryCols() !== gallery.cols) renderGallery();
 });
