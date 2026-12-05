@@ -577,7 +577,7 @@ const FORMATS = [
   ["web", "Sites web", /\b(websites?|web|landing)\b/],
 ];
 const FORMAT_TERMS = { affiche: "poster", logo: "logo", identite: "branding", ticket: "ticket", packaging: "packaging", typo: "typography", badge: "lanyard", merch: "band merch", signage: "wayfinding", cover: "album cover", mockup: "mockup", texture: "texture", illu: "illustration", web: "web design" };
-const STATIC = /\.github\.io$/.test(location.hostname) || location.search === "?statique";
+const STATIC = /\.(github\.io|vercel\.app)$/.test(location.hostname) || location.search === "?statique";
 const LOCAL = !STATIC && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const LIVE = LOCAL || STATIC;
 const VIEWS = LOCAL

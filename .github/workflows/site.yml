@@ -22,6 +22,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,3 +41,11 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+      # The same folder also goes to Vercel, once a VERCEL_TOKEN secret exists in the repository.
+      - name: Publier aussi sur Vercel
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        continue-on-error: true
+        env:
+          VERCEL_ORG_ID: team_YsnrforYqLP0EZMjPP2zZ1oY
+          VERCEL_PROJECT_ID: prj_VEr6Ad6CUWOdWAht6dFRKN0EhNPO
+        run: npx --yes vercel@68.6.0 deploy _site --prod --yes --token "$VERCEL_TOKEN"
