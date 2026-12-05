@@ -1,6 +1,6 @@
 """Builds galerie.json for the hosted site: titles, short descriptions, links, image addresses and colours.
 No article and no image file is stored; images stay hosted by the original sites."""
-import concurrent.futures, json, re, sys, time
+import concurrent.futures, json, os, re, sys, time
 from datetime import datetime, timezone
 
 import serveur
@@ -8,6 +8,7 @@ import serveur
 ARENA_TERMS = ["poster", "logo", "typography", "ephemera", "branding", "ticket", "packaging", "lanyard", "band merch",
                "wayfinding", "album cover", "mockup", "texture", "illustration", "web design"]
 MIN_FEEDS = 5
+OPENING_TERMS = ["poster", "logo", "typography", "ephemera"]  # same list as DEFAULT_TERMS in la-casse.html
 
 
 def menu_terms(page="la-casse.html"):
@@ -62,9 +63,15 @@ def main(out_path):
             owner["colors"] = colours
     print("couleurs", sum(1 for o, _ in targets if o["colors"]), "/", len(targets), f"{time.time() - start:.0f}s", flush=True)
 
-    data = {"updated": datetime.now(timezone.utc).isoformat(), "items": items, "arena": arena}
+    updated = datetime.now(timezone.utc).isoformat()
+    total = len({u for i in items for u in i["images"]} | {r["image"] for rows in arena.values() for r in rows})
+    opening = {t: arena[t] for t in OPENING_TERMS if t in arena}
+    rest = {t: rows for t, rows in arena.items() if t not in opening}
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"updated": updated, "total": total, "items": items, "arena": opening}, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(os.path.dirname(out_path) or ".", "categories.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": updated, "arena": rest}, f, ensure_ascii=False, separators=(",", ":"))
+    print("total images", total, "| tailles", os.path.getsize(out_path) // 1024, "Ko +", os.path.getsize(os.path.join(os.path.dirname(out_path) or ".", "categories.json")) // 1024, "Ko", flush=True)
     print("articles", len(items), "images", sum(len(i["images"]) for i in items), "Are.na", sum(len(v) for v in arena.values()), flush=True)
 
 

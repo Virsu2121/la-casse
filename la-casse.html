@@ -725,8 +725,19 @@ async function arenaImagesDirect(term) {
   return rows;
 }
 
+// Online, categories beyond the opening wall come in a second file, fetched the first time one is needed.
+function loadCategories() {
+  if (!STATIC) return Promise.resolve();
+  gallery.catsLoading = gallery.catsLoading || fetch("categories.json")
+    .then(r => r.ok ? r.json() : { arena: {} })
+    .then(j => { Object.assign(gallery.prepared, j.arena || {}); gallery.pool = null; gallery.catsReady = true; })
+    .catch(() => {});
+  return gallery.catsLoading;
+}
+
 async function fetchArena(term) {
   if (gallery.arena[term]) return;
+  if (STATIC && !gallery.prepared[term]) await loadCategories();
   if (gallery.prepared[term]) { gallery.arena[term] = gallery.prepared[term]; return; }
   if (STATIC) { gallery.arena[term] = await arenaImagesDirect(term); return; }
   const r = await fetch("/api/arena-images?q=" + encodeURIComponent(term));
@@ -953,7 +964,7 @@ function renderColors(box, colors) {
     const b = el("button", "op-color"); b.type = "button"; b.title = "Voir des images de cette couleur";
     const dot = el("i"); dot.style.background = c.hex;
     b.append(dot, el("span", "", colorName(c.hex)));
-    b.addEventListener("click", () => { state.colors = [c.hex.toLowerCase()]; state.fmt = "all"; state.sub = ""; state.q = ""; $("q").value = ""; gallery.shown = 40; gallery.returning = false; closeProject("galerie"); if (LOCAL) scanColours(); });
+    b.addEventListener("click", () => { state.colors = [c.hex.toLowerCase()]; state.fmt = "all"; state.sub = ""; state.q = ""; $("q").value = ""; gallery.shown = 40; gallery.returning = false; closeProject("galerie"); if (LOCAL) scanColours(); if (STATIC) loadCategories().then(() => render()); });
     const code = el("button", "op-hex", hex); code.type = "button"; code.title = "Copier " + hex;
     code.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(hex); code.textContent = "Copié"; setTimeout(() => (code.textContent = hex), 1200); } catch (err) {}
@@ -1176,7 +1187,7 @@ const hero = { items: [], t: 0, target: 0, running: false, key: "", idle: 0 };
 const HERO_STEP = 13, HERO_R = 900;
 
 function heroWanted() {
-  return state.view === "galerie" && gallery.ready && !state.q.trim() && state.fmt === "all" && state.src === "all" && !(state.colors && state.colors.length);
+  return state.view === "galerie" && !state.q.trim() && state.fmt === "all" && state.src === "all" && !(state.colors && state.colors.length);
 }
 
 // Words of the opening line light up one after another, once.
@@ -1192,10 +1203,10 @@ function lightWords() {
 // Real figures of the day, counted up when they come into view.
 function renderStats() {
   const box = $("stats");
-  box.hidden = $("hero").hidden;
+  box.hidden = $("hero").hidden || !gallery.ready;
   if (box.hidden) return;
   const figures = [
-    [colourPool().length, "images dans la galerie"],
+    [gallery.total || colourPool().length, "images au total"],
     [ROWS.length, "références dans l'index"],
     [DATA.sources.length + 1, "sources suivies"],
     [FORMATS.length - 1 + WEB_MENU.reduce((n, c) => n + c[2].length, 0), "catégories à explorer"],
@@ -1230,6 +1241,7 @@ function renderHero() {
   renderStats();
   if (!show) { hero.running = false; return; }
   lightWords();
+  if (!gallery.ready) return;  // the opening line shows at once; the arc joins when images arrive
   const key = gallery.entries.length + ":" + (gallery.entries[0] && gallery.entries[0].img);
   if (hero.key !== key) {
     hero.key = key;
@@ -1311,7 +1323,7 @@ function statusEl(message, actions) {
 function renderTabsNow() { renderTabs(reader.loaded ? feedRows(state.fmt).length : 0, indexRows(state.fmt).length); }
 
 function renderTabs(nFeed, nIndex) {
-  const counts = { galerie: gallery.ready ? galleryRows(state.fmt).length : null, articles: reader.loaded ? nFeed : null, index: nIndex, sites: totalLinks };
+  const counts = { galerie: null, articles: reader.loaded ? nFeed : null, index: nIndex, sites: totalLinks };
   $("tabs").replaceChildren(...VIEWS.map(([id, label]) => {
     const b = el("button", "tab", label); b.type = "button";
     if (state.view === id) b.setAttribute("aria-current", "page");
@@ -1429,6 +1441,7 @@ function setColours(list) {
   state.colors = list.slice(0, 3);
   gallery.shown = 40;
   if (state.colors.length && LOCAL) scanColours();
+  if (state.colors.length && STATIC && !gallery.catsReady) loadCategories().then(() => render());
   render();
 }
 
@@ -1612,6 +1625,7 @@ async function loadFeedsData() {
     for (const t of DEFAULT_TERMS) if (gallery.prepared[t]) gallery.arena[t] = gallery.prepared[t];
   }
   gallery.updated = j.updated || "";
+  gallery.total = j.total || 0;
   reader.items = j.items.map(i => ({ ...i, ntitle: norm(i.title), hay: norm(i.title + " " + i.excerpt + " " + sourceName(i.source)) }));
   reader.loaded = true;
 }

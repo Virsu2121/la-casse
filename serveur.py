@@ -505,8 +505,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/colors":
             image = urllib.parse.parse_qs(url.query).get("u", [""])[0]
             return self.send_json({"colors": palette(image) if image in KNOWN_IMAGES else []})
-        if url.path == "/galerie.json" and os.path.exists(os.path.join(HERE, "galerie.json")):
-            with open(os.path.join(HERE, "galerie.json"), "rb") as f:
+        if url.path in ("/galerie.json", "/categories.json") and os.path.exists(os.path.join(HERE, url.path[1:])):
+            with open(os.path.join(HERE, url.path[1:]), "rb") as f:
                 return self.send_body(200, f.read(), "application/json; charset=utf-8")
         if url.path == "/api/preview":
             return self.send_json({"image": preview_image(urllib.parse.parse_qs(url.query).get("u", [""])[0])})
